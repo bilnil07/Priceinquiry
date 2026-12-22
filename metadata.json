@@ -1,0 +1,6 @@
+{
+  "name": "Knopper Inquiry",
+  "description": "Multi-tier price inquiry app with Price 1, Price 2, and Price 3 levels, Google Drive Excel and Sheets worksheet sync, and role-based login for Administrator, Supervisor, and Cashier.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

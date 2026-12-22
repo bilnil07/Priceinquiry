@@ -1,0 +1,410 @@
+{
+  "entities": {
+    "WorkspaceSettings": {
+      "title": "WorkspaceSettings",
+      "description": "Store pricing tier labels, currency, Cashier tier permissions, and active Google Drive worksheet metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "storeName": {
+          "type": "string",
+          "description": "Display name of the store or branch."
+        },
+        "currencySymbol": {
+          "type": "string",
+          "description": "Currency prefix symbol for price formatting."
+        },
+        "price1Label": {
+          "type": "string",
+          "description": "Custom label for Price 1 tier."
+        },
+        "price2Label": {
+          "type": "string",
+          "description": "Custom label for Price 2 tier."
+        },
+        "price3Label": {
+          "type": "string",
+          "description": "Custom label for Price 3 tier."
+        },
+        "cashierAllowedLevels": {
+          "type": "array",
+          "description": "Allowed price levels (1, 2, 3) visible to Cashiers."
+        },
+        "activeDriveFileId": {
+          "type": "string",
+          "description": "Optional active Google Drive file ID."
+        },
+        "activeDriveFileName": {
+          "type": "string",
+          "description": "Optional active Google Drive file name."
+        },
+        "activeSheetName": {
+          "type": "string",
+          "description": "Optional active worksheet tab name."
+        },
+        "activeSourceType": {
+          "type": "string",
+          "enum": ["GOOGLE_SHEETS", "EXCEL_DRIVE", "PUBLIC_LINK", "LOCAL_FILE", "DEMO_SEED"],
+          "description": "Optional active worksheet source type."
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional timestamp of the latest worksheet sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "storeName",
+        "currencySymbol",
+        "price1Label",
+        "price2Label",
+        "price3Label",
+        "cashierAllowedLevels",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Store staff terminal login profile for Administrator, Supervisor, and Cashier roles.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "username": {
+          "type": "string",
+          "description": "Optional lowercase login username synced from worksheet or set by Admin."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Staff member display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMINISTRATOR", "SUPERVISOR", "CASHIER"],
+          "description": "Assigned terminal access role."
+        },
+        "pinHash": {
+          "type": "string",
+          "description": "Salted hash of staff password/PIN or empty string if unset."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether this staff login is active."
+        },
+        "sourceSheet": {
+          "type": "string",
+          "description": "Optional source Google worksheet label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "role",
+        "pinHash",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductItem": {
+      "title": "ProductItem",
+      "description": "Product catalog entry with SKU, barcode, and 3-tier pricing (Price 1, Price 2, Price 3).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Product SKU or item code."
+        },
+        "barcode": {
+          "type": "string",
+          "description": "Optional EAN/UPC barcode string."
+        },
+        "name": {
+          "type": "string",
+          "description": "Product title or description."
+        },
+        "category": {
+          "type": "string",
+          "description": "Product category."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of measure (e.g., pc, box, pack)."
+        },
+        "price1": {
+          "type": "number",
+          "description": "Price level 1 amount."
+        },
+        "price2": {
+          "type": "number",
+          "description": "Price level 2 amount."
+        },
+        "price3": {
+          "type": "number",
+          "description": "Price level 3 amount."
+        },
+        "stockQty": {
+          "type": "integer",
+          "description": "Available inventory stock count."
+        },
+        "netCost": {
+          "type": "number",
+          "description": "Optional net unit cost for Admin/Supervisor margin reference."
+        },
+        "motherCodes": {
+          "type": "array",
+          "description": "Optional alternate/mother barcodes (MOTHER CODE 1-3)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional pricing or packaging notes."
+        },
+        "sourceSheet": {
+          "type": "string",
+          "description": "Optional source worksheet label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "sku",
+        "barcode",
+        "name",
+        "category",
+        "unit",
+        "price1",
+        "price2",
+        "price3",
+        "stockQty",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DriveSheetConfig": {
+      "title": "DriveSheetConfig",
+      "description": "Saved Google Drive Excel or Google Sheets connection profile and column mapping.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "Google Drive file ID or source identifier."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Display file name of the Excel or Sheets workbook."
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the connected file."
+        },
+        "sheetName": {
+          "type": "string",
+          "description": "Selected worksheet tab name."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["GOOGLE_SHEETS", "EXCEL_DRIVE", "PUBLIC_LINK", "LOCAL_FILE"],
+          "description": "Connection source type."
+        },
+        "skuColumn": {
+          "type": "string",
+          "description": "Header mapped to SKU."
+        },
+        "barcodeColumn": {
+          "type": "string",
+          "description": "Header mapped to Barcode."
+        },
+        "nameColumn": {
+          "type": "string",
+          "description": "Header mapped to Product Name."
+        },
+        "categoryColumn": {
+          "type": "string",
+          "description": "Header mapped to Category."
+        },
+        "unitColumn": {
+          "type": "string",
+          "description": "Header mapped to Unit."
+        },
+        "price1Column": {
+          "type": "string",
+          "description": "Header mapped to Price 1."
+        },
+        "price2Column": {
+          "type": "string",
+          "description": "Header mapped to Price 2."
+        },
+        "price3Column": {
+          "type": "string",
+          "description": "Header mapped to Price 3."
+        },
+        "stockColumn": {
+          "type": "string",
+          "description": "Header mapped to Stock Qty."
+        },
+        "netCostColumn": {
+          "type": "string",
+          "description": "Optional header mapped to Net Cost."
+        },
+        "motherCode1Column": {
+          "type": "string",
+          "description": "Optional header mapped to Mother Code (1)."
+        },
+        "motherCode2Column": {
+          "type": "string",
+          "description": "Optional header mapped to Mother Code (2)."
+        },
+        "motherCode3Column": {
+          "type": "string",
+          "description": "Optional header mapped to Mother Code (3)."
+        },
+        "lastRowCount": {
+          "type": "integer",
+          "description": "Number of rows imported on last sync."
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional timestamp of last sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "fileId",
+        "fileName",
+        "mimeType",
+        "sheetName",
+        "sourceType",
+        "skuColumn",
+        "barcodeColumn",
+        "nameColumn",
+        "categoryColumn",
+        "unitColumn",
+        "price1Column",
+        "price2Column",
+        "price3Column",
+        "stockColumn",
+        "lastRowCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable activity audit log for price updates, worksheet syncs, and staff logins.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Display name of staff member performing action."
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["ADMINISTRATOR", "SUPERVISOR", "CASHIER"],
+          "description": "Role of staff member performing action."
+        },
+        "action": {
+          "type": "string",
+          "description": "Action code (e.g., DRIVE_SYNC, PRICE_UPDATE, STAFF_LOGIN)."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Human-readable action summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "actorName",
+        "actorRole",
+        "action",
+        "summary",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSettings" },
+      "description": "Per-account store workspace settings and price tier labels."
+    },
+    "/users/{userId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Role-based terminal login profiles (Administrator, Supervisor, Cashier)."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/ProductItem" },
+      "description": "Product catalog with Price 1, Price 2, and Price 3 levels."
+    },
+    "/users/{userId}/drive_configs/{configId}": {
+      "schema": { "$ref": "#/entities/DriveSheetConfig" },
+      "description": "Saved Google Drive Excel and Sheets connection configurations."
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable operational audit logs."
+    }
+  }
+}

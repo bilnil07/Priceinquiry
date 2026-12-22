@@ -1,0 +1,202 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything not explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRole(role) {
+      return role in ['ADMINISTRATOR', 'SUPERVISOR', 'CASHIER'];
+    }
+
+    function isValidSourceType(sourceType) {
+      return sourceType in ['GOOGLE_SHEETS', 'EXCEL_DRIVE', 'PUBLIC_LINK', 'LOCAL_FILE', 'DEMO_SEED'];
+    }
+
+    function isValidWorkspaceSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 80 &&
+             data.currencySymbol is string && data.currencySymbol.size() >= 1 && data.currencySymbol.size() <= 6 &&
+             data.price1Label is string && data.price1Label.size() >= 1 && data.price1Label.size() <= 30 &&
+             data.price2Label is string && data.price2Label.size() >= 1 && data.price2Label.size() <= 30 &&
+             data.price3Label is string && data.price3Label.size() >= 1 && data.price3Label.size() <= 30 &&
+             data.cashierAllowedLevels is list &&
+             data.cashierAllowedLevels.size() >= 1 &&
+             data.cashierAllowedLevels.size() <= 3 &&
+             data.cashierAllowedLevels[0] is string &&
+             (!('activeDriveFileId' in data) || (data.activeDriveFileId is string && data.activeDriveFileId.size() <= 200)) &&
+             (!('activeDriveFileName' in data) || (data.activeDriveFileName is string && data.activeDriveFileName.size() <= 200)) &&
+             (!('activeSheetName' in data) || (data.activeSheetName is string && data.activeSheetName.size() <= 100)) &&
+             (!('activeSourceType' in data) || (data.activeSourceType is string && isValidSourceType(data.activeSourceType))) &&
+             (!('lastSyncedAt' in data) || (data.lastSyncedAt is timestamp && data.lastSyncedAt <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStaffMember(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             (!('username' in data) || (data.username is string && data.username.size() <= 64)) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.role is string && isValidRole(data.role) &&
+             data.pinHash is string && data.pinHash.size() <= 128 &&
+             data.active is bool &&
+             (!('sourceSheet' in data) || (data.sourceSheet is string && data.sourceSheet.size() <= 120)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidProductItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 64 &&
+             data.barcode is string && data.barcode.size() <= 64 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+             data.category is string && data.category.size() <= 60 &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 24 &&
+             data.price1 is number && data.price1 >= 0 &&
+             data.price2 is number && data.price2 >= 0 &&
+             data.price3 is number && data.price3 >= 0 &&
+             data.stockQty is int && data.stockQty >= 0 &&
+             (!('netCost' in data) || (data.netCost is number && data.netCost >= 0)) &&
+             (!('motherCodes' in data) || (data.motherCodes is list && data.motherCodes.size() <= 5)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 240)) &&
+             (!('sourceSheet' in data) || (data.sourceSheet is string && data.sourceSheet.size() <= 120)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDriveSheetConfig(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.fileId is string && data.fileId.size() >= 1 && data.fileId.size() <= 200 &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200 &&
+             data.mimeType is string && data.mimeType.size() <= 120 &&
+             data.sheetName is string && data.sheetName.size() <= 100 &&
+             data.sourceType is string && data.sourceType in ['GOOGLE_SHEETS', 'EXCEL_DRIVE', 'PUBLIC_LINK', 'LOCAL_FILE'] &&
+             data.skuColumn is string && data.skuColumn.size() >= 1 && data.skuColumn.size() <= 60 &&
+             data.barcodeColumn is string && data.barcodeColumn.size() <= 60 &&
+             data.nameColumn is string && data.nameColumn.size() >= 1 && data.nameColumn.size() <= 60 &&
+             data.categoryColumn is string && data.categoryColumn.size() <= 60 &&
+             data.unitColumn is string && data.unitColumn.size() <= 60 &&
+             data.price1Column is string && data.price1Column.size() >= 1 && data.price1Column.size() <= 60 &&
+             data.price2Column is string && data.price2Column.size() <= 60 &&
+             data.price3Column is string && data.price3Column.size() <= 60 &&
+             data.stockColumn is string && data.stockColumn.size() <= 60 &&
+             (!('netCostColumn' in data) || (data.netCostColumn is string && data.netCostColumn.size() <= 60)) &&
+             (!('motherCode1Column' in data) || (data.motherCode1Column is string && data.motherCode1Column.size() <= 60)) &&
+             (!('motherCode2Column' in data) || (data.motherCode2Column is string && data.motherCode2Column.size() <= 60)) &&
+             (!('motherCode3Column' in data) || (data.motherCode3Column is string && data.motherCode3Column.size() <= 60)) &&
+             data.lastRowCount is int && data.lastRowCount >= 0 &&
+             (!('lastSyncedAt' in data) || (data.lastSyncedAt is timestamp && data.lastSyncedAt <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAuditLogEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 60 &&
+             data.actorRole is string && isValidRole(data.actorRole) &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 60 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 280 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().keys().hasAll(['userId', 'storeName', 'currencySymbol', 'price1Label', 'price2Label', 'price3Label', 'cashierAllowedLevels', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'storeName', 'currencySymbol', 'price1Label', 'price2Label', 'price3Label', 'cashierAllowedLevels', 'activeDriveFileId', 'activeDriveFileName', 'activeSheetName', 'activeSourceType', 'lastSyncedAt', 'createdAt', 'updatedAt']) &&
+                       isValidWorkspaceSettings(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       isValidWorkspaceSettings(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['storeName', 'currencySymbol', 'price1Label', 'price2Label', 'price3Label', 'cashierAllowedLevels', 'activeDriveFileId', 'activeDriveFileName', 'activeSheetName', 'activeSourceType', 'lastSyncedAt', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+
+    match /users/{userId}/staff/{staffId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(staffId);
+      allow create: if isOwner(userId) &&
+                       isValidId(staffId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'role', 'pinHash', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'username', 'displayName', 'role', 'pinHash', 'active', 'sourceSheet', 'createdAt', 'updatedAt']) &&
+                       isValidStaffMember(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(staffId) &&
+                       isValidStaffMember(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['username', 'displayName', 'role', 'pinHash', 'active', 'sourceSheet', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(staffId);
+    }
+
+    match /users/{userId}/products/{productId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(productId);
+      allow create: if isOwner(userId) &&
+                       isValidId(productId) &&
+                       incoming().keys().hasAll(['userId', 'sku', 'barcode', 'name', 'category', 'unit', 'price1', 'price2', 'price3', 'stockQty', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'sku', 'barcode', 'name', 'category', 'unit', 'price1', 'price2', 'price3', 'stockQty', 'netCost', 'motherCodes', 'notes', 'sourceSheet', 'createdAt', 'updatedAt']) &&
+                       isValidProductItem(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(productId) &&
+                       isValidProductItem(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['sku', 'barcode', 'name', 'category', 'unit', 'price1', 'price2', 'price3', 'stockQty', 'netCost', 'motherCodes', 'notes', 'sourceSheet', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(productId);
+    }
+
+    match /users/{userId}/drive_configs/{configId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(configId);
+      allow create: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       incoming().keys().hasAll(['userId', 'fileId', 'fileName', 'mimeType', 'sheetName', 'sourceType', 'skuColumn', 'barcodeColumn', 'nameColumn', 'categoryColumn', 'unitColumn', 'price1Column', 'price2Column', 'price3Column', 'stockColumn', 'lastRowCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fileId', 'fileName', 'mimeType', 'sheetName', 'sourceType', 'skuColumn', 'barcodeColumn', 'nameColumn', 'categoryColumn', 'unitColumn', 'price1Column', 'price2Column', 'price3Column', 'stockColumn', 'netCostColumn', 'motherCode1Column', 'motherCode2Column', 'motherCode3Column', 'lastRowCount', 'lastSyncedAt', 'createdAt', 'updatedAt']) &&
+                       isValidDriveSheetConfig(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       isValidDriveSheetConfig(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fileId', 'fileName', 'mimeType', 'sheetName', 'sourceType', 'skuColumn', 'barcodeColumn', 'nameColumn', 'categoryColumn', 'unitColumn', 'price1Column', 'price2Column', 'price3Column', 'stockColumn', 'netCostColumn', 'motherCode1Column', 'motherCode2Column', 'motherCode3Column', 'lastRowCount', 'lastSyncedAt', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(configId);
+    }
+
+    match /users/{userId}/audit_logs/{logId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(logId);
+      allow create: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll(['userId', 'actorName', 'actorRole', 'action', 'summary', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'actorName', 'actorRole', 'action', 'summary', 'createdAt']) &&
+                       isValidAuditLogEntry(incoming(), userId);
+      allow update, delete: if false;
+    }
+  }
+}
